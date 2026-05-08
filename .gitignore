@@ -1,0 +1,17 @@
+# Ignore node modules
+node_modules/
+
+# OS files
+.DS_Store
+
+# env
+.env
+
+# logs
+*.log
+
+# VSCode
+.vscode/
+
+# Local export file
+tdl_local_export.json

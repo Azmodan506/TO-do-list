@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lista de Tareas - Diario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3">Tareas diarias</h1>
+        <div class="d-flex align-items-center gap-2">
+          <button id="prevDay" class="btn btn-outline-secondary btn-sm">◀</button>
+          <input id="currentDate" type="date" class="form-control d-inline-block align-middle" style="width:200px">
+          <button id="nextDay" class="btn btn-outline-secondary btn-sm">▶</button>
+          <button id="adminBtn" class="btn btn-outline-dark btn-sm">Admin</button>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <form id="taskForm" class="row g-2 align-items-center">
+            <div class="col-sm-6">
+              <input id="taskText" class="form-control" placeholder="Nueva tarea..." required>
+            </div>
+            <div class="col-sm-3">
+              <select id="taskCategory" class="form-select">
+                <option value="urgente">Urgente</option>
+                <option value="importante">Importante</option>
+                <option value="no_importante">No importante</option>
+              </select>
+            </div>
+            <div class="col-sm-2">
+              <input id="taskDate" type="date" class="form-control">
+            </div>
+            <div class="col-sm-1 d-grid">
+              <button class="btn btn-primary" type="submit">Añadir</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Tareas</span>
+              <div class="d-flex gap-2 align-items-center">
+                <select id="filterCategory" class="form-select form-select-sm" style="width:140px">
+                  <option value="all">Todas</option>
+                  <option value="urgente">Urgente</option>
+                  <option value="importante">Importante</option>
+                  <option value="no_importante">No importante</option>
+                </select>
+                <select id="filterStatus" class="form-select form-select-sm" style="width:140px">
+                  <option value="all">Estado: Todas</option>
+                  <option value="incomplete">Incompletas</option>
+                  <option value="completed">Completadas</option>
+                </select>
+                <button id="exportCSV" class="btn btn-sm btn-outline-success">Exportar mes CSV</button>
+                <button id="exportDayCSV" class="btn btn-sm btn-outline-secondary">Exportar día CSV</button>
+              </div>
+            </div>
+            <ul id="tasksList" class="list-group list-group-flush"></ul>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Calendario</span>
+              <div>
+                <button id="calPrev" class="btn btn-sm btn-outline-secondary">◀</button>
+                <span id="calMonthLabel" class="mx-2"></span>
+                <button id="calNext" class="btn btn-sm btn-outline-secondary">▶</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Resumen mensual</span>
+              <button id="viewMonth" class="btn btn-sm btn-outline-primary">Ver</button>
+            </div>
+            <div class="card-body" id="monthSummary">
+              <p class="text-muted small">Presiona "Ver" para mostrar el resumen del mes seleccionado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
+
+<!-- Admin modals -->
+<div class="modal fade" id="adminLoginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Ingreso Administrador</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="adminAlertPlaceholder"></div>
+        <div class="mb-3">
+          <label for="adminUserInput" class="form-label">Usuario</label>
+          <input id="adminUserInput" type="text" class="form-control" placeholder="Usuario administrador">
+        </div>
+        <div class="mb-3">
+          <label for="adminPasswordInput" class="form-label">Contraseña</label>
+          <input id="adminPasswordInput" type="password" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="adminLoginBtn" class="btn btn-primary">Entrar</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="adminPanelModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Panel de Administrador</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="adminPanelAlert"></div>
+        <div class="mb-3">
+          <button id="adminExportAll" class="btn btn-success me-2">Exportar todo (CSV)</button>
+          <button id="adminClearAll" class="btn btn-danger">Eliminar todos los datos</button>
+        </div>
+        <hr>
+        <h6>Integración remota (jsonbin.io)</h6>
+        <div class="mb-2">
+          <label class="form-label small">API Key (X-Master-Key)</label>
+          <input id="jsonbinKey" class="form-control form-control-sm" placeholder="Pega tu X-Master-Key aquí" value="$2a$10$S20cRKu28893FJyXQUNqruuV06TkZ6wuf3p/z6uUSL37nlWgbgIXi">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Bin ID (opcional)</label>
+          <input id="jsonbinBinId" class="form-control form-control-sm" placeholder="ID del bin (dejar vacío para crear uno nuevo)">
+        </div>
+        <div class="mb-2">
+          <button id="jsonbinCreate" class="btn btn-outline-secondary btn-sm">Crear bin</button>
+          <button id="jsonbinSave" class="btn btn-outline-success btn-sm">Guardar remoto</button>
+          <button id="jsonbinLoad" class="btn btn-outline-primary btn-sm">Cargar remoto</button>
+          <button id="jsonbinMigrate" class="btn btn-outline-warning btn-sm">Migrar local→remoto</button>
+        </div>
+        <div class="mb-2">
+          <button id="exportLocalFile" class="btn btn-sm btn-secondary">Exportar local a archivo</button>
+          <small class="text-muted ms-2">Descarga un JSON con los datos locales para subirlo desde PowerShell.</small>
+        </div>
+        <div class="mb-2 small text-muted">Nota: guarda tu API Key localmente en el navegador. No compartas tu clave en público.</div>
+        <hr>
+        <h6>Cambiar contraseña</h6>
+        <div class="row g-2">
+          <div class="col-sm-4"><input id="adminOldPwd" class="form-control" type="password" placeholder="Contraseña actual"></div>
+          <div class="col-sm-4"><input id="adminNewPwd" class="form-control" type="password" placeholder="Nueva contraseña"></div>
+          <div class="col-sm-4"><input id="adminNewPwd2" class="form-control" type="password" placeholder="Repetir nueva"></div>
+        </div>
+        <div class="mt-2"><button id="adminChangePwdBtn" class="btn btn-outline-primary btn-sm">Cambiar contraseña</button></div>
+      </div>
+      <div class="modal-footer">
+        <button id="adminLogoutBtn" class="btn btn-secondary">Cerrar sesión</button>
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
